@@ -1,6 +1,5 @@
 package com.ems.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -123,5 +122,12 @@ public class EmployeeService {
 
         return employeeResponse;
 
+    }
+
+    public void deleteEmployee(Long id){
+        //Find existing employee
+        Employee employee = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: "+id));
+
+        employeeRepository.delete(employee);
     }
 }
