@@ -46,14 +46,7 @@ public class EmployeeService {
         Employee savedEmployee = employeeRepository.save(employee);
 
         // Convert saved entity to Response DTO
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(savedEmployee.getId());
-        employeeResponse.setFirstName(savedEmployee.getFirstName());
-        employeeResponse.setLastName(savedEmployee.getLastName());
-        employeeResponse.setEmail(savedEmployee.getEmail());
-        employeeResponse.setDepartment(savedEmployee.getDepartment());
-        employeeResponse.setDesignation(savedEmployee.getDesignation());
-        employeeResponse.setCreatedAt(savedEmployee.getCreatedAt());
+        EmployeeResponse employeeResponse = convertToResponse(savedEmployee);
         return employeeResponse;
     }
 
@@ -61,14 +54,7 @@ public class EmployeeService {
 
         List<Employee> employees = employeeRepository.findAll();
         return employees.stream().map(employee -> {
-            EmployeeResponse employeeResponse = new EmployeeResponse();
-            employeeResponse.setId(employee.getId());
-            employeeResponse.setFirstName(employee.getFirstName());
-            employeeResponse.setLastName(employee.getLastName());
-            employeeResponse.setEmail(employee.getEmail());
-            employeeResponse.setDepartment(employee.getDepartment());
-            employeeResponse.setDesignation(employee.getDesignation());
-            employeeResponse.setCreatedAt(employee.getCreatedAt());
+            EmployeeResponse employeeResponse = convertToResponse(employee);
             return employeeResponse;
         }).collect(Collectors.toList());
     }
@@ -78,14 +64,7 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + id));
 
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(employee.getId());
-        employeeResponse.setFirstName(employee.getFirstName());
-        employeeResponse.setLastName(employee.getLastName());
-        employeeResponse.setEmail(employee.getEmail());
-        employeeResponse.setDepartment(employee.getDepartment());
-        employeeResponse.setDesignation(employee.getDesignation());
-        employeeResponse.setCreatedAt(employee.getCreatedAt());
+        EmployeeResponse employeeResponse = convertToResponse(employee);
 
         return employeeResponse;
 
@@ -112,13 +91,7 @@ public class EmployeeService {
         Employee updateEmployee = employeeRepository.save(employee);
 
         // Convert updated entity to Response DTO
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(updateEmployee.getId());
-        employeeResponse.setFirstName(updateEmployee.getFirstName());
-        employeeResponse.setLastName(updateEmployee.getLastName());
-        employeeResponse.setEmail(updateEmployee.getEmail());
-        employeeResponse.setDesignation(updateEmployee.getDesignation());
-        employeeResponse.setDepartment(updateEmployee.getDepartment());
+        EmployeeResponse employeeResponse = convertToResponse(updateEmployee);
 
         return employeeResponse;
 
@@ -129,5 +102,19 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: "+id));
 
         employeeRepository.delete(employee);
+    }
+
+    public EmployeeResponse convertToResponse(Employee employee){
+        // Convert updated entity to Response DTO
+        EmployeeResponse employeeResponse = new EmployeeResponse();
+        employeeResponse.setId(employee.getId());
+        employeeResponse.setFirstName(employee.getFirstName());
+        employeeResponse.setLastName(employee.getLastName());
+        employeeResponse.setEmail(employee.getEmail());
+        employeeResponse.setDesignation(employee.getDesignation());
+        employeeResponse.setDepartment(employee.getDepartment());
+        employeeResponse.setCreatedAt(employee.getCreatedAt());
+
+        return employeeResponse;
     }
 }
