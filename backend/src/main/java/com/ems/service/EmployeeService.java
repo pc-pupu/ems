@@ -46,17 +46,13 @@ public class EmployeeService {
         Employee savedEmployee = employeeRepository.save(employee);
 
         // Convert saved entity to Response DTO
-        EmployeeResponse employeeResponse = convertToResponse(savedEmployee);
-        return employeeResponse;
+        return convertToResponse(savedEmployee);
     }
 
     public List<EmployeeResponse> getAllEmployees() {
 
         List<Employee> employees = employeeRepository.findAll();
-        return employees.stream().map(employee -> {
-            EmployeeResponse employeeResponse = convertToResponse(employee);
-            return employeeResponse;
-        }).collect(Collectors.toList());
+        return employees.stream().map(this::convertToResponse).collect(Collectors.toList());
     }
 
     public EmployeeResponse getEmployeeById(Long id) {
@@ -64,9 +60,7 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + id));
 
-        EmployeeResponse employeeResponse = convertToResponse(employee);
-
-        return employeeResponse;
+        return convertToResponse(employee);
 
     }
 
@@ -91,9 +85,7 @@ public class EmployeeService {
         Employee updateEmployee = employeeRepository.save(employee);
 
         // Convert updated entity to Response DTO
-        EmployeeResponse employeeResponse = convertToResponse(updateEmployee);
-
-        return employeeResponse;
+        return convertToResponse(updateEmployee);
 
     }
 
@@ -104,7 +96,7 @@ public class EmployeeService {
         employeeRepository.delete(employee);
     }
 
-    public EmployeeResponse convertToResponse(Employee employee){
+    private EmployeeResponse convertToResponse(Employee employee){
         // Convert updated entity to Response DTO
         EmployeeResponse employeeResponse = new EmployeeResponse();
         employeeResponse.setId(employee.getId());
