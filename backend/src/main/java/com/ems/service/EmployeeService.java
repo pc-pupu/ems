@@ -3,6 +3,8 @@ package com.ems.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.ems.dto.EmployeeRequest;
@@ -108,5 +110,11 @@ public class EmployeeService {
         employeeResponse.setCreatedAt(employee.getCreatedAt());
 
         return employeeResponse;
+    }
+
+    public Page<EmployeeResponse> getAllEmployees(Pageable pageable){
+        Page<Employee> pageEmployee = employeeRepository.findAll(pageable);
+        //method reference used
+        return pageEmployee.map(this::convertToResponse);
     }
 }
