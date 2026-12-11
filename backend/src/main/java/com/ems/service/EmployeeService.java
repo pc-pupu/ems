@@ -1,9 +1,10 @@
 package com.ems.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.ems.dto.EmployeeRequest;
@@ -47,31 +48,13 @@ public class EmployeeService {
         Employee savedEmployee = employeeRepository.save(employee);
 
         // Convert saved entity to Response DTO
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(savedEmployee.getId());
-        employeeResponse.setFirstName(savedEmployee.getFirstName());
-        employeeResponse.setLastName(savedEmployee.getLastName());
-        employeeResponse.setEmail(savedEmployee.getEmail());
-        employeeResponse.setDepartment(savedEmployee.getDepartment());
-        employeeResponse.setDesignation(savedEmployee.getDesignation());
-        employeeResponse.setCreatedAt(savedEmployee.getCreatedAt());
-        return employeeResponse;
+        return convertToResponse(savedEmployee);
     }
 
     public List<EmployeeResponse> getAllEmployees() {
 
         List<Employee> employees = employeeRepository.findAll();
-        return employees.stream().map(employee -> {
-            EmployeeResponse employeeResponse = new EmployeeResponse();
-            employeeResponse.setId(employee.getId());
-            employeeResponse.setFirstName(employee.getFirstName());
-            employeeResponse.setLastName(employee.getLastName());
-            employeeResponse.setEmail(employee.getEmail());
-            employeeResponse.setDepartment(employee.getDepartment());
-            employeeResponse.setDesignation(employee.getDesignation());
-            employeeResponse.setCreatedAt(employee.getCreatedAt());
-            return employeeResponse;
-        }).collect(Collectors.toList());
+        return employees.stream().map(this::convertToResponse).collect(Collectors.toList());
     }
 
     public EmployeeResponse getEmployeeById(Long id) {
@@ -79,16 +62,7 @@ public class EmployeeService {
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: " + id));
 
-        EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(employee.getId());
-        employeeResponse.setFirstName(employee.getFirstName());
-        employeeResponse.setLastName(employee.getLastName());
-        employeeResponse.setEmail(employee.getEmail());
-        employeeResponse.setDepartment(employee.getDepartment());
-        employeeResponse.setDesignation(employee.getDesignation());
-        employeeResponse.setCreatedAt(employee.getCreatedAt());
-
-        return employeeResponse;
+        return convertToResponse(employee);
 
     }
 
@@ -113,15 +87,34 @@ public class EmployeeService {
         Employee updateEmployee = employeeRepository.save(employee);
 
         // Convert updated entity to Response DTO
+        return convertToResponse(updateEmployee);
+
+    }
+
+    public void deleteEmployee(Long id){
+        //Find existing employee
+        Employee employee = employeeRepository.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id: "+id));
+
+        employeeRepository.delete(employee);
+    }
+
+    private EmployeeResponse convertToResponse(Employee employee){
+        // Convert updated entity to Response DTO
         EmployeeResponse employeeResponse = new EmployeeResponse();
-        employeeResponse.setId(updateEmployee.getId());
-        employeeResponse.setFirstName(updateEmployee.getFirstName());
-        employeeResponse.setLastName(updateEmployee.getLastName());
-        employeeResponse.setEmail(updateEmployee.getEmail());
-        employeeResponse.setDesignation(updateEmployee.getDesignation());
-        employeeResponse.setDepartment(updateEmployee.getDepartment());
+        employeeResponse.setId(employee.getId());
+        employeeResponse.setFirstName(employee.getFirstName());
+        employeeResponse.setLastName(employee.getLastName());
+        employeeResponse.setEmail(employee.getEmail());
+        employeeResponse.setDesignation(employee.getDesignation());
+        employeeResponse.setDepartment(employee.getDepartment());
+        employeeResponse.setCreatedAt(employee.getCreatedAt());
 
         return employeeResponse;
+    }
 
+    public Page<EmployeeResponse> getAllEmployees(Pageable pageable){
+        Page<Employee> pageEmployee = employeeRepository.findAll(pageable);
+        //method reference used
+        return pageEmployee.map(this::convertToResponse);
     }
 }
